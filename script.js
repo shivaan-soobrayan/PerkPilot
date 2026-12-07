@@ -1,11 +1,12 @@
 
-/* ==========================================
-   PERKPILOT - LOYALTY RECOMMENDATION ENGINE
-   Version 1.0
-   ========================================== */
+/* ==================================================
+   REWARDZA
+   Loyalty Recommendation & Comparison Engine
+   Version 2.0
+   ================================================== */
 
-// REAL SOUTH AFRICAN LOYALTY PROGRAMMES
-// Benefits are summaries; provider terms may change.
+// Existing programme information.
+// Verify benefits and URLs before commercial launch.
 
 const programmes = [
     {
@@ -59,9 +60,7 @@ const programmes = [
         name: "Starbucks Rewards",
         icon: "☕",
         interests: ["food"],
-        priorities: [
-            "points", "freebies"
-        ],
+        priorities: ["points", "freebies"],
         membership: "free",
         description:
             "Earn Stars through qualifying Starbucks purchases.",
@@ -81,8 +80,7 @@ const programmes = [
         icon: "🍔",
         interests: ["food"],
         priorities: [
-            "points", "cashback",
-            "freebies"
+            "points", "cashback", "freebies"
         ],
         membership: "free",
         description:
@@ -101,12 +99,9 @@ const programmes = [
     {
         name: "Pick n Pay Smart Shopper",
         icon: "🛒",
-        interests: [
-            "groceries", "shopping"
-        ],
+        interests: ["groceries", "shopping"],
         priorities: [
-            "points", "discounts",
-            "cashback"
+            "points", "discounts", "cashback"
         ],
         membership: "free",
         description:
@@ -127,8 +122,7 @@ const programmes = [
         icon: "💊",
         interests: ["shopping"],
         priorities: [
-            "points", "cashback",
-            "discounts"
+            "points", "cashback", "discounts"
         ],
         membership: "free",
         description:
@@ -168,8 +162,7 @@ const programmes = [
         icon: "✈️",
         interests: ["travel"],
         priorities: [
-            "points", "experiences",
-            "freebies"
+            "points", "experiences", "freebies"
         ],
         membership: "free",
         description:
@@ -187,23 +180,47 @@ const programmes = [
 ];
 
 
-/* ==========================================
-   MATCHING SYSTEM
-   ========================================== */
+/* ==================================================
+   02. DISPLAY LABELS
+   ================================================== */
+
+const interestLabels = {
+    movies: "Movies",
+    food: "Food & Dining",
+    groceries: "Groceries",
+    shopping: "Shopping",
+    travel: "Travel",
+    fitness: "Fitness"
+};
+
+const priorityLabels = {
+    discounts: "Discounts",
+    points: "Points",
+    cashback: "Cashback",
+    experiences: "Experiences",
+    freebies: "Free rewards"
+};
+
+
+/* ==================================================
+   03. SMART MATCHING ALGORITHM
+   ================================================== */
 
 function calculateMatch(programme, customer) {
 
     const matchingInterests =
-        programme.interests.filter(interest =>
-            customer.interests.includes(interest)
+        programme.interests.filter(
+            interest => customer.interests.includes(interest)
         );
 
-    // Only show relevant programme categories.
-    if (matchingInterests.length === 0) {
+    // Exclude irrelevant programmes.
+
+    if (!matchingInterests.length) {
         return null;
     }
 
-    // Respect customers who only want free programmes.
+    // Respect free membership preference.
+
     if (
         customer.membership === "free" &&
         programme.membership === "paid"
@@ -211,21 +228,25 @@ function calculateMatch(programme, customer) {
         return null;
     }
 
-    let score = matchingInterests.length * 10;
-
     const priorityMatches =
         programme.priorities.includes(customer.priority);
+
+    let score = matchingInterests.length * 10;
+
+    // Reward priority match.
 
     if (priorityMatches) {
         score += 8;
     }
 
+    // Free membership preference.
+
     if (programme.membership === "free") {
         score += 3;
     }
 
-    // Spending is a soft preference, not an
-    // estimate of the customer's actual savings.
+    // Additional consideration for low spending.
+
     if (
         customer.spending === "low" &&
         programme.membership === "free"
@@ -233,12 +254,8 @@ function calculateMatch(programme, customer) {
         score += 3;
     }
 
-    if (
-        ["high", "very-high"].includes(customer.spending) &&
-        programme.membership === "paid"
-    ) {
-        score += 2;
-    }
+    // High spending alone does not justify
+    // recommending a paid membership.
 
     return {
         ...programme,
@@ -249,175 +266,832 @@ function calculateMatch(programme, customer) {
 }
 
 
-/* ==========================================
-   GENERATE RECOMMENDATIONS
-   ========================================== */
+/* ==================================================
+   04. GENERATE RECOMMENDATIONS
+   ================================================== */
 
 function getRecommendations(customer) {
 
     return programmes
+
         .map(programme =>
             calculateMatch(programme, customer)
         )
-        .filter(result => result !== null)
-        .sort((a, b) => b.score - a.score);
+
+        .filter(Boolean)
+
+        .sort((a, b) =>
+            b.score - a.score ||
+            a.name.localeCompare(b.name)
+        );
 }
 
 
-/* ==========================================
-   SHOW RECOMMENDATION CARDS
-   ========================================== */
+/* ==================================================
+   05. SAFE HTML ELEMENT CREATION
+   ================================================== */
+
+function rewardElement(tag, text, className) {
+
+    const element = document.createElement(tag);
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+
+/* ==================================================
+   06. PROGRAMME MEMBERSHIP LABEL
+   ================================================== */
+
+function membershipLabel(programme) {
+
+    return programme.membership === "free"
+
+        ? "Free loyalty membership"
+
+        : "Paid or eligible membership required";
+}
+
+
+/* ==================================================
+   07. OFFICIAL PROGRAMME LINK
+   ================================================== */
+
+function officialLink(programme) {
+
+    const link = rewardElement(
+        "a",
+        "View Official Programme →"
+    );
+
+    link.href = programme.website;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    return link;
+}
+
+
+/* ==================================================
+   08. PROGRAMME BENEFITS
+   ================================================== */
+
+function benefitList(programme) {
+
+    const list = rewardElement("ul");
+
+    programme.benefits.forEach(benefit => {
+
+        list.append(
+            rewardElement("li", benefit)
+        );
+
+    });
+
+    return list;
+}
+
+
+/* ==================================================
+   09. SIDE-BY-SIDE COMPARISON ENGINE
+   ================================================== */
+
+function renderComparison(matches, container) {
+
+    container.replaceChildren();
+
+    container.hidden = matches.length < 2;
+
+    if (container.hidden) {
+        return;
+    }
+
+    container.append(
+        rewardElement(
+            "h3",
+            "Compare your selected programmes"
+        )
+    );
+
+    // Responsive scrollable comparison container.
+
+    const scroll = rewardElement("div");
+
+    scroll.style.overflowX = "auto";
+
+    scroll.tabIndex = 0;
+
+    scroll.setAttribute("role", "region");
+
+    scroll.setAttribute(
+        "aria-label",
+        "Scrollable programme comparison"
+    );
+
+    // Create comparison table.
+
+    const table = rewardElement("table");
+
+    Object.assign(table.style, {
+
+        width: "100%",
+
+        minWidth: "540px",
+
+        borderCollapse: "collapse",
+
+        marginTop: "12px",
+
+        textAlign: "left"
+
+    });
+
+    // Comparison table headings.
+
+    const head = table.createTHead().insertRow();
+
+    const label = rewardElement("th", "Feature");
+
+    label.scope = "col";
+
+    head.append(label);
+
+    matches.forEach(programme => {
+
+        const th = rewardElement(
+
+            "th",
+
+            programme.icon + " " + programme.name
+
+        );
+
+        th.scope = "col";
+
+        head.append(th);
+
+    });
+
+    // Comparison table content.
+
+    const body = table.createTBody();
+
+    const fields = [
+
+        [
+            "Membership",
+            membershipLabel
+        ],
+
+        [
+            "Categories",
+
+            programme => programme.interests
+
+                .map(interest =>
+                    interestLabels[interest] || interest
+                )
+
+                .join(", ")
+        ],
+
+        [
+            "Reward types",
+
+            programme => programme.priorities
+
+                .map(priority =>
+                    priorityLabels[priority] || priority
+                )
+
+                .join(", ")
+        ],
+
+        [
+            "Benefits to verify",
+            benefitList
+        ],
+
+        [
+            "Conditions",
+            programme => programme.note
+        ],
+
+        [
+            "Provider website",
+            officialLink
+        ]
+
+    ];
+
+    // Generate comparison rows.
+
+    fields.forEach(([name, value]) => {
+
+        const row = body.insertRow();
+
+        const th = rewardElement("th", name);
+
+        th.scope = "row";
+
+        row.append(th);
+
+        matches.forEach(programme => {
+
+            const cell = row.insertCell();
+
+            const content = value(programme);
+
+            if (typeof content === "string") {
+
+                cell.textContent = content;
+
+            } else {
+
+                cell.append(content);
+
+            }
+
+        });
+
+    });
+
+    // Style comparison table cells.
+
+    table.querySelectorAll("th, td")
+        .forEach(cell => {
+
+            Object.assign(cell.style, {
+
+                padding: "12px",
+
+                border: "1px solid var(--border)",
+
+                verticalAlign: "top"
+
+            });
+
+        });
+
+    table.querySelectorAll("ul")
+        .forEach(list => {
+
+            list.style.paddingLeft = "18px";
+
+        });
+
+    table.querySelectorAll("a")
+        .forEach(link => {
+
+            link.style.textDecoration = "underline";
+
+        });
+
+    scroll.append(table);
+
+    container.append(
+
+        scroll,
+
+        rewardElement(
+
+            "p",
+
+            "Check current costs, eligibility and benefits " +
+            "with each provider before joining."
+
+        )
+
+    );
+}
+
+
+/* ==================================================
+   10. DISPLAY RECOMMENDATIONS
+   ================================================== */
 
 function displayRecommendations(matches) {
 
-    const resultsSection =
+    const results =
         document.getElementById("results");
 
-    const recommendationList =
+    const list =
         document.getElementById("recommendationList");
 
-    recommendationList.innerHTML = "";
+    if (!results || !list) {
+        return;
+    }
 
-    if (matches.length === 0) {
+    // Remove previous results.
 
-        const message = document.createElement("p");
+    list.replaceChildren();
 
-        message.textContent =
-            "No suitable programmes were found. " +
-            "Try selecting more interests or " +
-            "changing your membership preference.";
+    document.getElementById(
+        "rewardzaComparisonControls"
+    )?.remove();
 
-        recommendationList.appendChild(message);
+    document.getElementById(
+        "rewardzaComparison"
+    )?.remove();
+
+    results.hidden = false;
+
+    // Handle no matching programmes.
+
+    if (!matches.length) {
+
+        list.append(
+
+            rewardElement(
+
+                "p",
+
+                "No suitable programmes were found. " +
+                "Try more interests or a different " +
+                "membership preference."
+
+            )
+
+        );
 
     } else {
 
-        matches.forEach((programme, index) => {
+        /* ==========================================
+           COMPARISON CONTROLS
+           ========================================== */
 
-            const card = document.createElement("article");
-            card.className = "recommendation-card";
+        const controls = rewardElement("div");
 
-            const badge = document.createElement("span");
-            badge.className = "match-badge";
-            badge.textContent =
-                index === 0
-                    ? "⭐ TOP RECOMMENDATION"
-                    : "✓ SUITABLE MATCH";
+        controls.id =
+            "rewardzaComparisonControls";
 
-            const heading = document.createElement("h3");
-            heading.textContent =
-                programme.icon + " " + programme.name;
+        controls.style.marginBottom = "20px";
 
-            const description = document.createElement("p");
-            description.textContent = programme.description;
+        const status = rewardElement(
 
-            const membership = document.createElement("p");
-            membership.textContent =
-                programme.membership === "free"
-                    ? "✓ Free loyalty membership"
-                    : "ℹ Paid or eligible membership required";
+            "p",
 
-            const reason = document.createElement("p");
+            "Select up to 3 programmes to compare."
 
-            const interests =
-                programme.matchingInterests.join(", ");
+        );
 
-            reason.textContent =
-                "Why this matches you: " +
-                "You selected " + interests + "." +
-                (programme.priorityMatches
-                    ? " It also supports your " +
-                      "preferred reward type."
-                    : "");
+        status.setAttribute("role", "status");
 
-            const benefits = document.createElement("ul");
+        const note = rewardElement(
 
-            programme.benefits.forEach(benefit => {
+            "p",
 
-                const item = document.createElement("li");
-                item.textContent = benefit;
+            "Matches are based on your preferences, " +
+            "not guaranteed savings. Programme information " +
+            "has not been independently verified."
 
-                benefits.appendChild(item);
-            });
+        );
 
-            const note = document.createElement("p");
-            note.textContent = programme.note;
+        note.style.color = "var(--muted)";
 
-            const link = document.createElement("a");
-            link.href = programme.website;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "View Official Programme →";
+        const clear = rewardElement(
 
-            card.append(
-                badge,
-                heading,
-                description,
-                membership,
-                reason,
-                benefits,
-                note,
-                link
+            "button",
+
+            "Clear comparison",
+
+            "secondary-button"
+
+        );
+
+        clear.type = "button";
+
+        clear.disabled = true;
+
+        clear.style.marginTop = "10px";
+
+        controls.append(status, note, clear);
+
+
+        /* ==========================================
+           COMPARISON PANEL
+           ========================================== */
+
+        const comparison = rewardElement(
+
+            "div",
+
+            undefined,
+
+            "advisor-card"
+
+        );
+
+        comparison.id = "rewardzaComparison";
+
+        comparison.hidden = true;
+
+        comparison.style.maxWidth = "none";
+
+        comparison.style.marginBottom = "24px";
+
+        list.before(controls, comparison);
+
+
+        /* ==========================================
+           SELECTED PROGRAMMES
+           ========================================== */
+
+        const selected = new Set();
+
+        const checkboxes = [];
+
+
+        /* ==========================================
+           UPDATE COMPARISON
+           ========================================== */
+
+        function refreshComparison() {
+
+            checkboxes.forEach(
+                ({ input, programme }) => {
+
+                    input.checked =
+                        selected.has(programme.name);
+
+                    input.disabled =
+                        selected.size >= 3 &&
+                        !input.checked;
+
+                }
             );
 
-            recommendationList.appendChild(card);
+            clear.disabled = selected.size === 0;
+
+            status.textContent =
+
+                `${selected.size}/3 selected. ` +
+
+                (
+                    selected.size < 2
+
+                        ? "Select at least 2 to compare."
+
+                        : "Comparison is shown below."
+                );
+
+            renderComparison(
+
+                matches.filter(programme =>
+
+                    selected.has(programme.name)
+
+                ),
+
+                comparison
+
+            );
+
+        }
+
+
+        /* ==========================================
+           CLEAR COMPARISON
+           ========================================== */
+
+        clear.addEventListener("click", () => {
+
+            selected.clear();
+
+            refreshComparison();
+
         });
+
+
+        /* ==========================================
+           GENERATE RECOMMENDATION CARDS
+           ========================================== */
+
+        matches.forEach(programme => {
+
+            const card = rewardElement(
+
+                "article",
+
+                undefined,
+
+                "recommendation-card"
+
+            );
+
+
+            // Recommendation badge.
+
+            const badge = rewardElement(
+
+                "span",
+
+                programme.score === matches[0].score
+
+                    ? "★ TOP MATCH"
+
+                    : "✓ SUITABLE MATCH",
+
+                "match-badge"
+
+            );
+
+
+            // Programme name.
+
+            const heading = rewardElement(
+
+                "h3",
+
+                programme.icon + " " + programme.name
+
+            );
+
+
+            // Match explanation.
+
+            const reason = rewardElement(
+
+                "p",
+
+                "Why this matches: " +
+
+                programme.matchingInterests
+
+                    .map(interest =>
+
+                        interestLabels[interest] || interest
+
+                    )
+
+                    .join(", ") +
+
+                (
+
+                    programme.priorityMatches
+
+                        ? ". Supports your preferred reward type."
+
+                        : "."
+
+                )
+
+            );
+
+
+            /* ======================================
+               COMPARE PROGRAMME CHECKBOX
+               ====================================== */
+
+            const checkbox = rewardElement("input");
+
+            checkbox.type = "checkbox";
+
+            checkbox.setAttribute(
+
+                "aria-label",
+
+                "Compare " + programme.name
+
+            );
+
+            const choice = rewardElement(
+
+                "label",
+
+                undefined,
+
+                "interest-option"
+
+            );
+
+            choice.append(
+
+                checkbox,
+
+                rewardElement(
+
+                    "span",
+
+                    "Compare this programme"
+
+                )
+
+            );
+
+
+            // Handle comparison selection.
+
+            checkbox.addEventListener("change", () => {
+
+                if (
+                    checkbox.checked &&
+                    selected.size < 3
+                ) {
+
+                    selected.add(programme.name);
+
+                } else {
+
+                    selected.delete(programme.name);
+
+                }
+
+                refreshComparison();
+
+            });
+
+            checkboxes.push({
+
+                input: checkbox,
+
+                programme
+
+            });
+
+
+            /* ======================================
+               BUILD FINAL CARD
+               ====================================== */
+
+            card.append(
+
+                badge,
+
+                heading,
+
+                rewardElement(
+                    "p",
+                    programme.description
+                ),
+
+                rewardElement(
+                    "p",
+                    membershipLabel(programme)
+                ),
+
+                reason,
+
+                benefitList(programme),
+
+                rewardElement(
+                    "p",
+                    programme.note
+                ),
+
+                choice,
+
+                officialLink(programme)
+
+            );
+
+            list.append(card);
+
+        });
+
+        refreshComparison();
+
     }
 
-    resultsSection.hidden = false;
 
-    resultsSection.scrollIntoView({
-        behavior: "smooth",
+    /* ==============================================
+       SCROLL TO RECOMMENDATIONS
+       ============================================== */
+
+    const reduceMotion = window.matchMedia(
+
+        "(prefers-reduced-motion: reduce)"
+
+    ).matches;
+
+    results.scrollIntoView({
+
+        behavior: reduceMotion ? "auto" : "smooth",
+
         block: "start"
+
     });
 }
 
 
-/* ==========================================
-   CUSTOMER QUESTIONNAIRE
-   ========================================== */
+/* ==================================================
+   11. CUSTOMER QUESTIONNAIRE
+   ================================================== */
 
 const loyaltyForm =
     document.getElementById("loyaltyForm");
 
-loyaltyForm.addEventListener("submit", function(event) {
+if (loyaltyForm) {
 
-    event.preventDefault();
+    loyaltyForm.addEventListener("submit", event => {
 
-    const selectedInterests = Array.from(
-        document.querySelectorAll(
-            'input[name="interests"]:checked'
-        )
-    ).map(input => input.value);
+        event.preventDefault();
 
-    const spending =
-        document.getElementById("spending").value;
 
-    const priority =
-        document.getElementById("priority").value;
+        /* ==========================================
+           COLLECT SELECTED INTERESTS
+           ========================================== */
 
-    const membership =
-        document.getElementById("membership").value;
+        const interests = Array.from(
 
-    if (selectedInterests.length === 0) {
-        alert("Please select at least one interest.");
-        return;
-    }
+            loyaltyForm.querySelectorAll(
 
-    if (!spending || !priority || !membership) {
-        alert("Please complete all the questions.");
-        return;
-    }
+                'input[name="interests"]:checked'
 
-    const customer = {
-        interests: selectedInterests,
-        spending,
-        priority,
-        membership
-    };
+            ),
 
-    console.log("Customer preferences:", customer);
+            input => input.value
 
-    const matches = getRecommendations(customer);
+        );
 
-    displayRecommendations(matches);
-});
+
+        /* ==========================================
+           COLLECT CUSTOMER PREFERENCES
+           ========================================== */
+
+        const spending =
+
+            document.getElementById("spending").value;
+
+        const priority =
+
+            document.getElementById("priority").value;
+
+        const membership =
+
+            document.getElementById("membership").value;
+
+
+        /* ==========================================
+           FORM VALIDATION
+           ========================================== */
+
+        if (!interests.length) {
+
+            alert(
+
+                "Please select at least one interest."
+
+            );
+
+            return;
+
+        }
+
+        if (!spending || !priority || !membership) {
+
+            alert(
+
+                "Please complete all the questions."
+
+            );
+
+            return;
+
+        }
+
+
+        /* ==========================================
+           CUSTOMER PROFILE
+           ========================================== */
+
+        const customer = {
+
+            interests,
+
+            spending,
+
+            priority,
+
+            membership
+
+        };
+
+
+        /* ==========================================
+           GENERATE AND DISPLAY MATCHES
+           ========================================== */
+
+        const matches =
+            getRecommendations(customer);
+
+        displayRecommendations(matches);
+
+    });
+
+}
+
+
+/* ==================================================
+   END OF REWARDZA RECOMMENDATION ENGINE
+   ================================================== */
