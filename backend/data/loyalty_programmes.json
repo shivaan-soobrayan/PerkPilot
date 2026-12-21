@@ -1,0 +1,1018 @@
+{
+  "schema_version": "1.0.0",
+  "product": "RewardZA",
+  "dataset": "South African loyalty programmes - Phase 1",
+  "verified_at": "2026-12-03",
+  "currency": "ZAR",
+  "count": 20,
+  "policy": {
+    "no_hallucination": true,
+    "rules": [
+      "Only state facts explicitly supported by the programme record and its cited official sources.",
+      "If a field is not_verified, say that the current official information could not be verified.",
+      "Never infer point-to-rand conversions, expiry periods, earning rates or eligibility.",
+      "Offer-specific programmes must be explained as offer-specific, not as universal points schemes.",
+      "Customer-specific reward rates require the customer's applicable account, tier, partner or offer details.",
+      "Evidence is field-specific: verification of earning does not verify redemption, and verification of a redemption mechanism does not verify which products or transactions are eligible.",
+      "Never infer redemption eligibility for prescriptions, promotional products, discounted products, or any other product category unless an official source explicitly confirms it.",
+      "A source title or URL alone is not proof that a specific claim appears in that source. Cite only source material actually retrieved and matched to the claim.",
+      "When the knowledge base contains no explicit product-eligibility rule, state that eligibility is not verified and do not give a definitive yes or no."
+    ]
+  },
+  "programmes": [
+    {
+      "programme_id": "shoprite_group_xtra_savings",
+      "name": "Xtra Savings",
+      "operator": "Shoprite Group",
+      "brands": [
+        "Checkers",
+        "Shoprite"
+      ],
+      "category": [
+        "groceries"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "not_verified",
+        "join_method": "not_verified"
+      },
+      "earning": {
+        "mechanism": "Instant savings and personalised promotional offers when the member identifies with Xtra Savings.",
+        "rate": "not_verified",
+        "qualifying_spend": "Offer-specific; no universal points-per-rand rate verified.",
+        "notes": "Treat Checkers and Shoprite as one Shoprite Group Xtra Savings family for programme counting; retain banner-specific offer conditions."
+      },
+      "redemption": {
+        "mechanism": "Discounts are applied through eligible Xtra Savings offers at checkout.",
+        "conversion_rate": "not_applicable_or_not_verified",
+        "cash_conversion": "not_verified"
+      },
+      "expiry": {
+        "rule": "Offer-specific; not verified as a universal points expiry rule."
+      },
+      "restrictions": [
+        "Individual promotions can have product, store, date and quantity conditions.",
+        "Do not assume every offer applies across both banners."
+      ],
+      "sources": [
+        {
+          "title": "Shoprite Holdings results presentation (Xtra Savings across Checkers and Shoprite)",
+          "url": "https://www.shopriteholdings.co.za/docs/results-presentation-2024.pdf#page=21",
+          "type": "official_group_report"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "medium",
+      "notes": "Do not describe Xtra Savings as a universal points currency without further current terms."
+    },
+    {
+      "programme_id": "pnp_smart_shopper",
+      "name": "Smart Shopper",
+      "operator": "Pick n Pay",
+      "category": [
+        "groceries"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "not_verified",
+        "join_method": "official member dashboard available"
+      },
+      "earning": {
+        "mechanism": "not_verified",
+        "rate": "not_verified",
+        "qualifying_spend": "not_verified"
+      },
+      "redemption": {
+        "mechanism": "Personal discounts and member offers are visible in the member dashboard; current general points conversion not verified.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "not_verified"
+      },
+      "restrictions": [
+        "Do not reuse old points-to-cashback rules without current confirmation."
+      ],
+      "sources": [
+        {
+          "title": "Pick n Pay Smart Shopper dashboard",
+          "url": "https://smartshopper.pnp.co.za/",
+          "type": "official_member_portal"
+        }
+      ],
+      "field_status": {
+        "earning": "not_verified",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "low",
+      "notes": "Dashboard confirms active service, not the full earning or redemption mechanics."
+    },
+    {
+      "programme_id": "clicks_clubcard",
+      "name": "Clicks ClubCard",
+      "operator": "Clicks Group",
+      "category": [
+        "pharmacy",
+        "beauty",
+        "retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "free",
+        "eligibility": "not fully verified",
+        "join_method": "In-store or online registration"
+      },
+      "earning": {
+        "mechanism": "Earn points on qualifying purchases at Clicks and participating affinity partners when ClubCard is presented before payment.",
+        "rate": "1 point per R5 spent",
+        "qualifying_spend": "Partner and product exclusions may apply."
+      },
+      "redemption": {
+        "mechanism": "Points qualify for cashback loaded to the member's ClubCard account, according to the existing programme record.",
+        "conversion_rate": "10 points = R1, according to the existing programme record; do not calculate a spendable balance unless the applicable cashback qualification and redemption conditions are confirmed.",
+        "qualification": "At least 50 points in the qualification period for monthly cashback, according to the existing programme record.",
+        "product_eligibility": "not_verified",
+        "prescription_eligibility": "not_verified",
+        "promotional_product_eligibility": "not_verified",
+        "universal_purchase_eligibility": "not_verified",
+        "cashback_payment_restrictions": "The available knowledge-base record does not specify which products or transactions can be paid for using cashback."
+      },
+      "expiry": {
+        "rule": "Points must be converted to cashback within 12 months; unqualified points can roll forward subject to programme rules."
+      },
+      "restrictions": [
+        "Card must be presented before the transaction is completed for qualifying purchases.",
+        "Affinity partner rules may differ.",
+        "Partner and product exclusions may apply to earning; do not automatically treat earning exclusions as redemption exclusions.",
+        "Prescription eligibility for cashback redemption is not verified.",
+        "Promotional or discounted product eligibility for cashback redemption is not verified.",
+        "Do not claim cashback can be used on every Clicks purchase without explicit supporting evidence."
+      ],
+      "sources": [
+        {
+          "title": "Clicks ClubCard FAQ",
+          "url": "https://www.clicks.co.za/helpTopics",
+          "type": "official_faq"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_in_existing_dataset",
+        "redemption": "partial",
+        "product_eligibility": "not_verified",
+        "prescription_eligibility": "not_verified",
+        "promotional_product_eligibility": "not_verified",
+        "expiry": "verified_in_existing_dataset"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "medium",
+      "notes": "The existing record describes points-to-cashback mechanics but does not establish product-level cashback redemption eligibility. Treat prescriptions, promotional products and universal purchase eligibility as not verified. The listed FAQ URL is a source pointer, not proof of a claim unless the relevant official FAQ content has been retrieved and checked."
+    },
+    {
+      "programme_id": "dischem_better_rewards",
+      "name": "Better Rewards",
+      "operator": "Dis-Chem Pharmacies",
+      "category": [
+        "pharmacy",
+        "health_retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "free",
+        "eligibility": "16 years or older with valid ID or passport",
+        "join_method": "Website, app, in-store or USSD *120*1085#"
+      },
+      "earning": {
+        "mechanism": "Selected qualifying products, discounts and partner benefits; no universal points-per-rand earning rate verified.",
+        "rate": "not_applicable_or_not_verified"
+      },
+      "redemption": {
+        "mechanism": "Qualifying product discounts and benefits; offer-specific conditions apply.",
+        "conversion_rate": "not_applicable"
+      },
+      "expiry": {
+        "rule": "Current reward expiry is offer-specific/not fully verified. Legacy rewards from the previous programme expired 30 April 2026."
+      },
+      "restrictions": [
+        "Selected products only; not every purchase earns a discount.",
+        "Previous programme balances must not be treated as current Better Rewards balances."
+      ],
+      "sources": [
+        {
+          "title": "Dis-Chem Terms and Conditions – Better Rewards",
+          "url": "https://www.dischem.co.za/site-terms-and-conditions",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "partial"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Do not apply historical points mechanics from the discontinued programme."
+    },
+    {
+      "programme_id": "spar_rewards",
+      "name": "SPAR Rewards",
+      "operator": "The SPAR Group",
+      "category": [
+        "groceries"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Registration required for eligible offers",
+        "join_method": "Official SPAR Rewards registration"
+      },
+      "earning": {
+        "mechanism": "Offer-based rewards on specified products or promotions; not a universal points programme.",
+        "rate": "Offer-specific"
+      },
+      "redemption": {
+        "mechanism": "Redeem against the products and stores specified by each offer.",
+        "conversion_rate": "Offer-specific; rewards are not cash-convertible."
+      },
+      "expiry": {
+        "rule": "Each reward offer specifies its own validity period."
+      },
+      "restrictions": [
+        "Registered members only unless offer says otherwise.",
+        "No retrospective redemption.",
+        "Store, region, product and date restrictions may apply."
+      ],
+      "sources": [
+        {
+          "title": "SPAR Rewards Terms and Conditions",
+          "url": "https://www.spar.co.za/SPAR-rewards-terms-and-conditions",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_offer_based",
+        "redemption": "verified_offer_based",
+        "expiry": "verified_offer_based"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Never calculate a generic points balance or rand conversion for SPAR Rewards."
+    },
+    {
+      "programme_id": "woolworths_mydifference",
+      "name": "MyDifference",
+      "operator": "Woolworths",
+      "category": [
+        "grocery",
+        "fashion",
+        "home",
+        "retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Woolworths app registration required",
+        "join_method": "Woolworths app"
+      },
+      "earning": {
+        "mechanism": "Instant savings, personalised vouchers, goals and Play & Win games; cashback is awarded through Play & Win.",
+        "rate": "No universal points-per-rand rate verified."
+      },
+      "redemption": {
+        "mechanism": "Activate vouchers before shopping; cashback can be used as payment in-store or online when requested.",
+        "conversion_rate": "not_applicable"
+      },
+      "expiry": {
+        "rule": "Voucher validity is offer-specific; general cashback expiry not verified."
+      },
+      "restrictions": [
+        "Vouchers must be activated before checkout.",
+        "Cashback cannot be used to pay a Woolworths account.",
+        "Voucher terms may limit products, channels or dates."
+      ],
+      "sources": [
+        {
+          "title": "Woolworths MyDifference official page and FAQ",
+          "url": "https://www.woolworths.co.za/content/look/my-difference/_/A-cmp216141",
+          "type": "official_faq"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_general",
+        "redemption": "verified_general",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "WRewards and MySchool were combined into MyDifference; do not present them as separate current programmes."
+    },
+    {
+      "programme_id": "spur_family_club",
+      "name": "Spur Family Club",
+      "operator": "Spur Steak Ranches",
+      "category": [
+        "restaurants",
+        "family_dining"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Registration in Spur Family App",
+        "join_method": "Spur Family App"
+      },
+      "earning": {
+        "mechanism": "Registered members earn points on qualifying restaurant spend; official terms specify spend excluding VAT and tips.",
+        "rate": "R50 voucher for each accumulated R1,000 qualifying spend, per published terms."
+      },
+      "redemption": {
+        "mechanism": "R50 meal voucher loaded to profile; redeem at Spur for eligible on-premises dining or Click & Collect.",
+        "conversion_rate": "R50 voucher per R1,000 qualifying spend"
+      },
+      "expiry": {
+        "rule": "Published terms state standard vouchers valid for 3 years; other voucher types have separate validity periods."
+      },
+      "restrictions": [
+        "Registration required.",
+        "Voucher must be redeemed in full against a bill exceeding its value; no cash change.",
+        "Birthday, registration and hot-beverage vouchers have separate rules."
+      ],
+      "sources": [
+        {
+          "title": "Spur Loyalty Programme and App Terms (22 October 2025)",
+          "url": "https://www.spursteakranches.com/uploads/policies_documents/Spur-Loyalty-Programme-and-App-Terms-and-Conditions-22-October-2025-iEl.pdf",
+          "type": "official_terms"
+        },
+        {
+          "title": "Spur Family Club official loyalty page",
+          "url": "https://www.spursteakranches.com/za/loyalty",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Physical cards are being phased out from February 2027; app profile remains."
+    },
+    {
+      "programme_id": "tfg_rewards",
+      "name": "TFG Rewards",
+      "operator": "The Foschini Group",
+      "category": [
+        "fashion",
+        "retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "Free",
+        "eligibility": "18 years or older and permanently resident in South Africa",
+        "join_method": "At a TFG store till, TFG Customer Services WhatsApp or Bash; qualifying TFG Money and Lay-by customers may be auto-enrolled."
+      },
+      "earning": {
+        "mechanism": "Member offers and purchase-linked rewards across participating TFG brands; exact current reward rate not verified.",
+        "rate": "not_verified"
+      },
+      "redemption": {
+        "mechanism": "Selected discounts, vouchers and offers; conditions vary by brand and offer.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "Voucher expiry is stated on each voucher; general points expiry not verified."
+      },
+      "restrictions": [
+        "Selected brands and exclusions apply.",
+        "Do not assume a universal cashback or points rate across all TFG brands."
+      ],
+      "sources": [
+        {
+          "title": "TFG Rewards Terms & Conditions (modified 13 November 2026)",
+          "url": "https://help.bash.com/support/solutions/articles/101000494889-tfg-rewards-terms-conditions",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "partial",
+        "membership": "verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "TFG Rewards applies only at selected South African brands. Benefits and vouchers are subject to the current programme terms and brand exclusions."
+    },
+    {
+      "programme_id": "shell_vplus",
+      "name": "Shell V+ Rewards",
+      "operator": "Shell South Africa",
+      "category": [
+        "fuel",
+        "convenience_retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "No joining, card or monthly membership fee",
+        "eligibility": "not_fully_verified",
+        "join_method": "V+ registration/app"
+      },
+      "earning": {
+        "mechanism": "Cash rewards per litre of fuel and percentage cashback on selected in-store purchases, tier-dependent.",
+        "rates": {
+          "Regular": {
+            "fuel_per_litre": "R0.15",
+            "selected_store": "0.5%"
+          },
+          "Super": {
+            "fuel_per_litre": "R0.20",
+            "selected_store": "0.75%"
+          },
+          "Premium": {
+            "fuel_per_litre": "R0.25",
+            "selected_store": "1%"
+          },
+          "Ultra": {
+            "fuel_per_litre": "R0.30",
+            "selected_store": "1.25%"
+          },
+          "Ultra Plus": {
+            "fuel_per_litre": "R0.40",
+            "selected_store": "1.75%"
+          },
+          "Ultra 5 Star": {
+            "fuel_per_litre": "R0.50",
+            "selected_store": "2.5%"
+          }
+        }
+      },
+      "redemption": {
+        "mechanism": "Cash rewards can be spent at Shell fuel pumps and in-store using V+ card and PIN.",
+        "conversion_rate": "Cash value credited; no points conversion."
+      },
+      "expiry": {
+        "rule": "12 months from issue according to Shell support FAQ."
+      },
+      "restrictions": [
+        "Higher tiers require qualifying monthly visits and spend.",
+        "Do not recommend spending more solely to reach a higher tier."
+      ],
+      "sources": [
+        {
+          "title": "Shell South Africa V+ Rewards",
+          "url": "https://www.shell.co.za/motorists/loyalty-payment/vplus-rewards.html",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified",
+        "expiry": "verified_via_official_faq"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Tier qualification conditions are monthly and should be shown alongside rates."
+    },
+    {
+      "programme_id": "edgars_thank_u",
+      "name": "Thank U",
+      "operator": "Edgars",
+      "category": [
+        "fashion",
+        "retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Edgars customers",
+        "join_method": "Registration; members can identify by registered ID, mobile number or email"
+      },
+      "earning": {
+        "mechanism": "Points awarded on Edgars purchases.",
+        "rate": "10 points per R1 spent after discounts, including VAT."
+      },
+      "redemption": {
+        "mechanism": "Redeem points for Edgars in-store spending vouchers.",
+        "conversion_rate": "10,000 points = R10; 50,000 points = R50 voucher."
+      },
+      "expiry": {
+        "rule": "not_verified"
+      },
+      "restrictions": [
+        "Points may take about three working days to reflect.",
+        "Online earning is supported; online redemption is currently not supported according to FAQ.",
+        "Not valid for Jet purchases."
+      ],
+      "sources": [
+        {
+          "title": "Edgars Thank U FAQs",
+          "url": "https://www.edgars.co.za/pages/thank-u-faqs",
+          "type": "official_faq"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Expiry is intentionally left unknown because the current FAQ does not specify it."
+    },
+    {
+      "programme_id": "sanparks_rewards",
+      "name": "SANParks Rewards",
+      "operator": "South African National Parks",
+      "category": [
+        "travel",
+        "tourism",
+        "hospitality"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "Free to join",
+        "eligibility": "not_fully_verified",
+        "join_method": "SANParks official channels"
+      },
+      "earning": {
+        "mechanism": "Points on qualifying spend through SANParks direct-owned channels.",
+        "rate": "1 point per R2 qualifying spend (5% effective return).",
+        "qualifying_spend": "Bookings for qualifying services; conservation fees and Wild Card purchases excluded."
+      },
+      "redemption": {
+        "mechanism": "Points can be used towards future qualifying bookings through SANParks direct-owned channels.",
+        "minimum_redemption": "1,000 points"
+      },
+      "expiry": {
+        "rule": "36 months from transaction date."
+      },
+      "restrictions": [
+        "Bookings made before 9 November 2026 do not qualify for points, even if paid or used later.",
+        "No points on the portion of a booking paid with points.",
+        "Third-party travel agents and OTAs are excluded."
+      ],
+      "sources": [
+        {
+          "title": "SANParks Rewards Terms and Conditions (effective 9 November 2026)",
+          "url": "https://www.sanparks.org/rewards/terms-conditions",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "New earn-and-burn points mechanism effective 9 November 2026; distinguish from earlier promotional pilot."
+    },
+    {
+      "programme_id": "dstv_rewards",
+      "name": "DStv Rewards",
+      "operator": "MultiChoice",
+      "category": [
+        "entertainment",
+        "subscriptions"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Participating DStv customers; exact eligibility depends on programme terms",
+        "join_method": "DStv account/app"
+      },
+      "earning": {
+        "mechanism": "Rewards and DStv Coins under programme-specific and individual reward rules.",
+        "rate": "not_verified"
+      },
+      "redemption": {
+        "mechanism": "DStv Coins and individual rewards are governed by separate redemption rules.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "not_verified"
+      },
+      "restrictions": [
+        "Individual rewards have separate rules; do not assume one universal conversion or expiry rule."
+      ],
+      "sources": [
+        {
+          "title": "DStv Rewards Terms and Conditions",
+          "url": "https://www.dstv.com/en-za/legal/terms-conditions/rewards/",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "medium",
+      "notes": "Need to parse the linked individual rules and current DStv Coins rules before giving numerical advice."
+    },
+    {
+      "programme_id": "sasol_rewards",
+      "name": "Sasol Rewards",
+      "operator": "Sasol",
+      "category": [
+        "fuel",
+        "convenience_retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Registration required to redeem",
+        "join_method": "Participating site card and online registration"
+      },
+      "earning": {
+        "mechanism": "Earn at participating sites on eligible products.",
+        "rates": {
+          "fuel": "30 points per litre",
+          "convenience_store": "1 point per R2 spent"
+        }
+      },
+      "redemption": {
+        "mechanism": "Redeem points for fuel, eligible convenience-store products or partner vouchers.",
+        "conversion_rate": "Partner voucher denominations vary; no universal rand conversion verified."
+      },
+      "expiry": {
+        "rule": "18 months from issue."
+      },
+      "restrictions": [
+        "Only participating sites and eligible products qualify.",
+        "Points cannot be exchanged for cash.",
+        "Shared accounts can include up to five members."
+      ],
+      "sources": [
+        {
+          "title": "Sasol Rewards Terms and Conditions",
+          "url": "https://sasolrewards.co.za/pages/terms-and-conditions",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Voucher values differ by rewards partner; never use a single fixed points-to-rand rate."
+    },
+    {
+      "programme_id": "vodacom_vodabucks",
+      "name": "VodaBucks",
+      "operator": "Vodacom",
+      "category": [
+        "telecommunications",
+        "lifestyle"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Vodacom customers; detailed eligibility not verified",
+        "join_method": "Vodacom channels/app"
+      },
+      "earning": {
+        "mechanism": "Earn through use of Vodacom services, bill payments, airtime/data recharges and personalised goals.",
+        "rate": "Variable and personalised; no universal public rate verified."
+      },
+      "redemption": {
+        "mechanism": "Spend banked VodaBucks in VodaStore on airtime/data, household, fashion, travel, electronics and other rewards; split payment may be available.",
+        "conversion_rate": "Reward-specific"
+      },
+      "expiry": {
+        "rule": "VodaBucks are valid for 12 months after banking; weekly earning cycle runs Saturday to Friday and weekly Bucks must be banked by Friday midnight."
+      },
+      "restrictions": [
+        "Weekly Bucks must be banked before the weekly deadline.",
+        "Rewards and prices are catalogue-specific."
+      ],
+      "sources": [
+        {
+          "title": "Vodacom VodaBucks official page",
+          "url": "https://www.vodacom.co.za/vodacom/shopping/v/vodabucks",
+          "type": "official_faq"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_general",
+        "redemption": "verified_general",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "Never invent a fixed VodaBucks-to-rand rate."
+    },
+    {
+      "programme_id": "ebucks",
+      "name": "eBucks Rewards",
+      "operator": "FNB / FirstRand",
+      "category": [
+        "banking",
+        "lifestyle",
+        "travel",
+        "retail"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Depends on qualifying FNB or RMB Private Bank account/product",
+        "join_method": "FNB/RMB banking channels"
+      },
+      "earning": {
+        "mechanism": "Earn rates and qualifying behaviour are determined by eBucks and individual partners; account and reward-level dependent.",
+        "rate": "Partner- and product-specific"
+      },
+      "redemption": {
+        "mechanism": "Spend or transfer eBucks through participating channels and partners, subject to programme and partner rules.",
+        "conversion_rate": "Partner-specific; do not assume a universal cash conversion."
+      },
+      "expiry": {
+        "rule": "not_verified from the retrieved terms; must be checked against current eBucks rules."
+      },
+      "restrictions": [
+        "Partner terms govern earn rates and eligibility.",
+        "Some purchases earning another loyalty benefit may not also qualify for eBucks."
+      ],
+      "sources": [
+        {
+          "title": "eBucks Rewards Programme Terms and Conditions (updated 18 September 2026)",
+          "url": "https://www.ebucks.com/web/eBucks/legal/termsandconditions/index.jsp",
+          "type": "official_terms"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-03",
+      "confidence": "high",
+      "notes": "The programme is active, but customer-specific earning calculations require the applicable account and partner rules."
+    },
+    {
+      "programme_id": "boxer_rewards_club",
+      "name": "Boxer Rewards Club",
+      "operator": "Boxer Superstores",
+      "brands": [
+        "Boxer Superstores",
+        "Boxer Liquors",
+        "Boxer Build"
+      ],
+      "category": [
+        "groceries"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "Members must be over 18 and have valid identification, a passport, or proof of South African residency.",
+        "join_method": "Registration through the Boxer Mobile App, USSD, WhatsApp account, or in-store kiosk/POS. Card activation through the app is required to earn B Rewards."
+      },
+      "earning": {
+        "mechanism": "B Rewards are earned through selected Boxer promotions. Members must identify with their physical or digital Boxer Rewards Club Card before payment.",
+        "rate": "Promotional material states 1 B Reward = R1. This applies to qualifying B Rewards and must not be treated as a universal cash balance or guaranteed earning rate.",
+        "qualifying_spend": "Promotion-specific. Some offers require particular products or minimum qualifying spend.",
+        "notes": "Rewards are linked to specific advertised products and promotions. Boxer may exclude products or promotions from earning rewards."
+      },
+      "redemption": {
+        "mechanism": "B Rewards are redeemed through eligible Boxer promotions as single-use codes. They cannot be redeemed for cash.",
+        "conversion_rate": "1 B Reward = R1 as stated in official promotional material; actual use is subject to the applicable promotion.",
+        "cash_conversion": "not_permitted"
+      },
+      "expiry": {
+        "rule": "Each B Reward has an individual predetermined expiry date displayed in the Boxer App and on the till slip."
+      },
+      "restrictions": [
+        "Valid for use at Boxer Superstores outlets in South Africa.",
+        "The member must present their physical or digital card before payment to earn rewards.",
+        "B Rewards are single-use and cannot be redeemed for cash.",
+        "Tobacco and related products, pharmaceutical products, baby formula for ages 0-36 months, prepaid airtime and data, eCoupons, and third-party services/payments are excluded from earning B Rewards or discounts under the programme terms.",
+        "Specific promotions may have product, minimum-spend, availability, and expiry conditions.",
+        "No substitutions are provided when a product linked to a B Reward promotion is out of stock."
+      ],
+      "sources": [
+        {
+          "title": "Boxer Rewards Club Card Programme - Official Terms and Conditions",
+          "url": "https://www.boxer.co.za/storage/web/source/POPIA/BOXER%20REWARDS%20CLUB%20CARD%20PROGRAM.pdf?_t=1727020875",
+          "type": "official_terms"
+        },
+        {
+          "title": "Boxer Official Promotional Material - 1 B Reward = 1 Rand",
+          "url": "https://www.boxer.co.za/storage/web/source/2026/SD%20Weekly%20Winners/SD%202026%20WEEK%201.pdf?_t=1768573594",
+          "type": "official_promotion"
+        }
+      ],
+      "field_status": {
+        "earning": "partial",
+        "redemption": "partial",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-21",
+      "confidence": "medium",
+      "notes": "The R1 promotional value must not be presented as cash or as a universal guaranteed reward. Check individual promotion terms and expiry dates."
+    },
+    {
+      "programme_id": "kfc_rewards",
+      "name": "KFC Rewards",
+      "operator": "KFC South Africa",
+      "category": [
+        "fast_food",
+        "restaurants",
+        "food"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "free",
+        "eligibility": "not_verified",
+        "join_method": "KFC App"
+      },
+      "earning": {
+        "mechanism": "Complete eligible monthly missions in the KFC App to unlock rewards.",
+        "rate": "Mission-specific",
+        "qualifying_spend": "Offer-specific"
+      },
+      "redemption": {
+        "mechanism": "Claim unlocked rewards through the app. Some rewards can be shared or donated.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "Check individual reward conditions."
+      },
+      "restrictions": [
+        "Monthly missions have specific requirements.",
+        "Rewards depend on the available offer.",
+        "Do not assume a universal cashback rate."
+      ],
+      "sources": [
+        {
+          "title": "KFC Rewards Official",
+          "url": "https://order.kfc.co.za/loyalty-rewards",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_general",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-21",
+      "confidence": "medium",
+      "notes": "Mission-based loyalty programme."
+    },
+    {
+      "programme_id": "wimpy_rewards",
+      "name": "Wimpy Rewards",
+      "operator": "Wimpy South Africa",
+      "category": [
+        "restaurants",
+        "family_dining"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "free",
+        "eligibility": "18 years or older and resident in SA",
+        "join_method": "Wimpy Rewards App"
+      },
+      "earning": {
+        "mechanism": "Earn Wimpy Coins on qualifying purchases by scanning the till slip QR code.",
+        "rate": "not_verified",
+        "qualifying_spend": "Qualifying restaurant purchases"
+      },
+      "redemption": {
+        "mechanism": "Use accumulated Coins to pay partially or fully for eligible in-store bills.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "not_verified"
+      },
+      "restrictions": [
+        "Scan the bill within 15 minutes.",
+        "Delivery orders do not earn Coins.",
+        "Maximum three earning transactions per day.",
+        "Registration and phone verification required."
+      ],
+      "sources": [
+        {
+          "title": "Wimpy Rewards Terms",
+          "url": "https://wimpy.co.za/terms-and-conditions/",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_general",
+        "redemption": "verified_general",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-21",
+      "confidence": "medium",
+      "notes": "App-based loyalty coin programme."
+    },
+    {
+      "programme_id": "kauai_rewards",
+      "name": "Kauai Rewards",
+      "operator": "Kauai South Africa",
+      "category": [
+        "restaurants",
+        "healthy_food",
+        "food"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "not_verified",
+        "join_method": "Kauai App"
+      },
+      "earning": {
+        "mechanism": "Earn loyalty wallet cashback and tier-status points on eligible app purchases.",
+        "rate": "2% cashback on qualifying app spend",
+        "points_rate": "1 loyalty point per R1 qualifying spend"
+      },
+      "redemption": {
+        "mechanism": "Use eligible loyalty wallet cashback and vouchers through the Kauai App.",
+        "conversion_rate": "Cashback credited to wallet"
+      },
+      "expiry": {
+        "rule": "Official terms state earned loyalty wallet cashback does not expire. Other vouchers and gift cards have separate rules."
+      },
+      "restrictions": [
+        "Subscription purchases do not earn cashback.",
+        "Gift card transactions have earning exclusions.",
+        "Tier-status points are not payment currency.",
+        "Delivery fees do not earn loyalty points."
+      ],
+      "sources": [
+        {
+          "title": "Kauai App Terms and Conditions",
+          "url": "https://kauai.co.za/app-terms-and-conditions/",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified",
+        "redemption": "verified_general",
+        "expiry": "verified"
+      },
+      "verified_at": "2026-12-21",
+      "confidence": "medium",
+      "notes": "Keep wallet cashback separate from tier points."
+    },
+    {
+      "programme_id": "vida_loyalty",
+      "name": "vida e caffè Loyalty",
+      "operator": "vida e caffè",
+      "category": [
+        "coffee",
+        "cafes",
+        "food",
+        "restaurants"
+      ],
+      "status": "active",
+      "membership": {
+        "fee": "not_verified",
+        "eligibility": "not_verified",
+        "join_method": "vida e caffè App"
+      },
+      "earning": {
+        "mechanism": "Earn loyalty cashback when transacting using the app or scanning it with payment.",
+        "rate": "5% cashback according to official app page",
+        "qualifying_spend": "Eligible transactions"
+      },
+      "redemption": {
+        "mechanism": "Use accumulated loyalty balance towards eligible purchases.",
+        "conversion_rate": "not_verified"
+      },
+      "expiry": {
+        "rule": "not_verified"
+      },
+      "restrictions": [
+        "Use the app to identify the transaction.",
+        "Individual vouchers have their own conditions.",
+        "Do not assume old physical card points transfer."
+      ],
+      "sources": [
+        {
+          "title": "vida e caffè Official App",
+          "url": "https://vidaecaffe.com/the-vida-app/launch/",
+          "type": "official_programme_page"
+        }
+      ],
+      "field_status": {
+        "earning": "verified_general",
+        "redemption": "partial",
+        "expiry": "not_verified"
+      },
+      "verified_at": "2026-12-21",
+      "confidence": "medium",
+      "notes": "App-based loyalty cashback programme."
+    }
+  ]
+}
