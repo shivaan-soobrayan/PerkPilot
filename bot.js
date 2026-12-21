@@ -1,436 +1,861 @@
 
-/* ==========================================
-   PERKPILOT - AI LOYALTY CHATBOT
-   Gemini Cloud AI + Built-in Fallback
-   ========================================== */
+/* ==================================================
+   REWARDZA — ASK REWARDZA AI
+   Intelligent Loyalty Rewards Assistant
+   Version 3.0
+   ================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // CHATBOT ELEMENTS
-    const chatbotToggle =
-        document.getElementById("chatbotToggle");
+    "use strict";
 
-    const chatbotWindow =
-        document.getElementById("chatbotWindow");
+    const byId = id => document.getElementById(id);
 
-    const closeChatbot =
-        document.getElementById("closeChatbot");
+    const toggle = byId("chatbotToggle");
+    const panel = byId("chatbotWindow");
+    const close = byId("closeChatbot");
+    const form = byId("chatbotForm");
+    const input = byId("chatbotInput");
+    const messages = byId("chatbotMessages");
+    const walletAskAI = byId("walletAskAI");
 
-    const chatbotForm =
-        document.getElementById("chatbotForm");
+    if (![toggle, panel, close, form, input, messages].every(Boolean)) {
+        return;
+    }
 
-    const chatbotInput =
-        document.getElementById("chatbotInput");
 
-    const chatbotMessages =
-        document.getElementById("chatbotMessages");
+    /* ==================================================
+       01. AUTOMATIC SERVER CONFIGURATION
+       ================================================== */
 
-    // Existing loyalty programme database
-    const loyaltyProgrammes =
+    const isLocal = [
+        "localhost",
+        "127.0.0.1",
+        "[::1]"
+    ].includes(window.location.hostname);
+
+    const AI_URL = isLocal
+        ? "http://127.0.0.1:8000/chat"
+        : "https://perkpilot-dbht.onrender.com/chat";
+
+    const TIMEOUT_MS = 120000;
+    const MAX_HISTORY = 8;
+    const MAX_MESSAGE_LENGTH = 6000;
+
+    const catalogue =
         typeof programmes !== "undefined"
             ? programmes
             : [];
 
+    const send = form.querySelector('button[type="submit"]');
+
+    input.maxLength = MAX_MESSAGE_LENGTH;
+
+
+    /* ==================================================
+       02. CHATBOT STATE
+       ================================================== */
+
+    let busy = false;
     let previousInterests = [];
+    let freeOnly = false;
+    let conversationHistory = [];
+    let previousCloudFailure = false;
 
-    // =====================================
-    // OPEN AND CLOSE CHATBOT
-    // =====================================
 
-    chatbotToggle.addEventListener("click", () => {
+    /* ==================================================
+       03. OPEN AND CLOSE CHATBOT
+       ================================================== */
 
-        chatbotWindow.hidden = !chatbotWindow.hidden;
+    function setOpen(open) {
 
-        chatbotToggle.setAttribute(
+        panel.hidden = !open;
+
+        toggle.setAttribute(
             "aria-expanded",
-            String(!chatbotWindow.hidden)
+            String(open)
         );
 
-        if (!chatbotWindow.hidden) {
-            chatbotInput.focus();
+        if (open) {
+            if (!input.disabled) {
+                input.focus();
+            }
+        } else {
+            toggle.focus();
+        }
+    }
+
+    toggle.addEventListener(
+        "click",
+        () => setOpen(panel.hidden)
+    );
+
+    close.addEventListener(
+        "click",
+        () => setOpen(false)
+    );
+
+    panel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            setOpen(false);
         }
     });
 
-    closeChatbot.addEventListener("click", () => {
 
-        chatbotWindow.hidden = true;
+    /* ==================================================
+       04. SAFE MESSAGE RENDERING
+       ================================================== */
 
-        chatbotToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
+    function addMessage(text, sender = "bot", links = []) {
 
-        chatbotToggle.focus();
-    });
+        const node = document.createElement("div");
 
-    // =====================================
-    // DISPLAY CHAT MESSAGES
-    // =====================================
-
-    function addMessage(text, sender, links = []) {
-
-        const message = document.createElement("div");
-
-        message.className =
+        node.className =
             sender === "user"
                 ? "user-message"
                 : "bot-message";
 
-        message.textContent = text;
-
-        chatbotMessages.appendChild(message);
+        // Prevent HTML and script injection.
+        node.textContent = text;
 
         links.forEach(programme => {
 
-            const link = document.createElement("a");
+            try {
 
-            link.href = programme.website;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
+                const url = new URL(programme.website);
 
-            link.textContent =
-                "🔗 " + programme.name;
+                if (url.protocol !== "https:") {
+                    return;
+                }
 
-            link.style.display = "block";
-            link.style.marginTop = "10px";
-            link.style.color = "#67e8f9";
+                const link = document.createElement("a");
 
-            message.appendChild(link);
-        });
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "🔗 " + programme.name;
 
-        chatbotMessages.scrollTop =
-            chatbotMessages.scrollHeight;
-    }
+                link.style.display = "block";
+                link.style.marginTop = "8px";
 
-    // =====================================
-    // DETECT CUSTOMER INTERESTS
-    // =====================================
+                node.appendChild(link);
 
-    function detectInterests(message) {
-
-        const categories = {
-
-            movies:
-                /\b(movie|movies|cinema|film|films|tickets)\b/i,
-
-            food:
-                /\b(food|restaurant|restaurants|dining|coffee|burger|takeaway)\b/i,
-
-            groceries:
-                /\b(grocer|groceries|supermarket|checkers|pick n pay)\b/i,
-
-            shopping:
-                /\b(shop|shopping|retail|beauty|pharmacy|clicks)\b/i,
-
-            travel:
-                /\b(travel|flight|flights|airline|holiday|flying)\b/i,
-
-            fitness:
-                /\b(gym|fitness|exercise|health|workout)\b/i
-        };
-
-        return Object.entries(categories)
-            .filter(([category, pattern]) =>
-                pattern.test(message)
-            )
-            .map(([category]) => category);
-    }
-
-    // =====================================
-    // BUILT-IN LOYALTY RECOMMENDATIONS
-    // =====================================
-
-    function recommendProgrammes(interests, message) {
-
-        const wantsFree =
-            /\b(free|no fee|without paying)\b/i.test(message);
-
-        const matches = loyaltyProgrammes
-            .filter(programme =>
-                interests.some(interest =>
-                    programme.interests.includes(interest)
-                )
-            )
-            .filter(programme =>
-                !wantsFree ||
-                programme.membership === "free"
-            )
-            .map(programme => ({
-                ...programme,
-
-                matchCount: interests.filter(interest =>
-                    programme.interests.includes(interest)
-                ).length
-            }))
-            .sort((a, b) =>
-                b.matchCount - a.matchCount
-            )
-            .slice(0, 4);
-
-        if (matches.length === 0) {
-
-            return {
-                text:
-                    "I couldn't find a suitable match " +
-                    "in our current programme list. " +
-                    "Try another interest or " +
-                    "change your membership preference.",
-                links: []
-            };
-        }
-
-        let reply =
-            "💜 Based on your interests, " +
-            "here are some programmes worth exploring:\n\n";
-
-        matches.forEach((programme, index) => {
-
-            reply +=
-                `${index + 1}. ${programme.icon} ` +
-                `${programme.name}\n` +
-                `${programme.description}\n` +
-                `Membership: ${programme.membership}\n\n`;
-        });
-
-        reply +=
-            "These are suggestions, not guaranteed " +
-            "savings. Always check the provider's " +
-            "latest terms and eligibility requirements.";
-
-        return {
-            text: reply,
-            links: matches
-        };
-    }
-
-    // =====================================
-    // ORIGINAL CHATBOT FALLBACK
-    // =====================================
-
-    function generateResponse(message) {
-
-        const text = message.toLowerCase().trim();
-
-        // Greetings
-        if (/^(hi|hello|hey|howzit|sup|yo)[!.\s]*$/i.test(text)) {
-
-            return {
-                text:
-                    "Hey there! 👋💜\n\n" +
-                    "Welcome to PerkPilot!\n\n" +
-                    "I can help you explore South African " +
-                    "loyalty programmes.\n\n" +
-                    "Do you enjoy movies, food, shopping, " +
-                    "travel or fitness?",
-                links: []
-            };
-        }
-
-        // Thank you
-        if (/\b(thanks|thank you|cheers)\b/i.test(text)) {
-
-            return {
-                text:
-                    "You're welcome! 💜\n\n" +
-                    "Happy to help you discover more rewards!",
-                links: []
-            };
-        }
-
-        // Programme name recognition
-        const namedProgrammes = loyaltyProgrammes.filter(
-            programme => {
-
-                const name = programme.name.toLowerCase();
-
-                return text.includes(name) ||
-                    (name.includes("ster-kinekor") &&
-                        /ster.kinekor|sk club/.test(text)) ||
-                    (name.includes("discovery") &&
-                        /vitality|discovery/.test(text)) ||
-                    (name.includes("clicks") &&
-                        /\bclicks\b/.test(text)) ||
-                    (name.includes("starbucks") &&
-                        /\bstarbucks\b/.test(text)) ||
-                    (name.includes("spur") &&
-                        /\bspur\b/.test(text)) ||
-                    (name.includes("smart shopper") &&
-                        /smart shopper|pick n pay/.test(text)) ||
-                    (name.includes("xtra savings") &&
-                        /xtra savings|checkers/.test(text)) ||
-                    (name.includes("voyager") &&
-                        /\bvoyager\b/.test(text));
+            } catch {
+                // Ignore invalid URLs.
             }
-        );
+        });
 
-        if (namedProgrammes.length > 0) {
+        messages.appendChild(node);
+        messages.scrollTop = messages.scrollHeight;
 
-            let reply = "";
+        return node;
+    }
 
-            namedProgrammes.forEach(programme => {
 
-                reply +=
-                    `${programme.icon} ${programme.name}\n\n` +
-                    `${programme.description}\n\n` +
-                    "Benefits to explore:\n" +
-                    programme.benefits
-                        .map(benefit => `• ${benefit}`)
-                        .join("\n") +
-                    `\n\nMembership: ${programme.membership}` +
-                    `\n${programme.note}\n\n`;
-            });
+    /* ==================================================
+       05. CONVERSATION HISTORY
+       ================================================== */
 
-            reply +=
-                "Use the official links below to " +
-                "check current offers and requirements.";
+    function isWalletMessage(text) {
 
-            return {
-                text: reply,
-                links: namedProgrammes
-            };
+        return /my existing loyalty programmes and balances are:|\bmy (?:points|balance|wallet)\b|\b(?:redeem|spend|use)\s+(?:my|\d)/i
+            .test(text);
+    }
+
+    function rememberConversation(userMessage, aiReply) {
+
+        // Wallet messages are sent when requested,
+        // but are not retained in cloud chat history.
+
+        if (isWalletMessage(userMessage)) {
+            return;
         }
 
-        // Detect new interests
+        conversationHistory.push({
+            role: "user",
+            content: userMessage.slice(0, MAX_MESSAGE_LENGTH)
+        });
+
+        conversationHistory.push({
+            role: "assistant",
+            content: aiReply.slice(0, MAX_MESSAGE_LENGTH)
+        });
+
+        // Keep the last four complete exchanges.
+        conversationHistory = conversationHistory.slice(-MAX_HISTORY);
+    }
+
+
+    /* ==================================================
+       06. INTEREST DETECTION
+       ================================================== */
+
+    const patterns = {
+
+        movies:
+            /\b(movies?|cinema|films?|ster.kinekor|sk club)\b/i,
+
+        food:
+            /\b(food|restaurants?|dining|coffee|burgers?|takeaways?|spur|starbucks)\b/i,
+
+        groceries:
+            /\b(grocer(?:ies)?|supermarkets?|checkers|pick n pay|smart shopper)\b/i,
+
+        shopping:
+            /\b(shop(?:ping)?|retail|beauty|pharmacy|clicks|clothes|clothing)\b/i,
+
+        travel:
+            /\b(travel|flights?|airlines?|holidays?|flying|voyager|air miles|lounges?)\b/i,
+
+        fitness:
+            /\b(gym|fitness|exercise|workouts?|wellness)\b/i
+
+    };
+
+    function detectInterests(text) {
+
+        return Object.keys(patterns)
+            .filter(key => patterns[key].test(text));
+
+    }
+
+
+    /* ==================================================
+       07. PROGRAMME NAME RECOGNITION
+       ================================================== */
+
+    const aliases = [
+
+        /ster.kinekor|sk club/i,
+        /vitality|discovery/i,
+        /\bstarbucks\b/i,
+        /\bspur\b/i,
+        /smart shopper|pick n pay/i,
+        /\bclicks\b/i,
+        /xtra savings|checkers/i,
+        /\bvoyager\b/i
+
+    ];
+
+    function findNamedProgrammes(text) {
+
+        return catalogue.filter(programme =>
+
+            text.toLowerCase().includes(
+                programme.name.toLowerCase()
+            ) ||
+
+            aliases.some(pattern =>
+                pattern.test(text) &&
+                pattern.test(programme.name)
+            )
+
+        );
+    }
+
+
+    /* ==================================================
+       08. MEMBERSHIP PREFERENCES
+       ================================================== */
+
+    const freePattern =
+        /\b(free (?:programmes?|memberships?|only|ones)|only free|no (?:membership )?fees?|without paying)\b|^free[.!?]?$/i;
+
+    const paidPattern =
+        /\b(paid (?:is fine|programmes?|memberships?)|willing to pay|include paid|any membership)\b/i;
+
+    function rememberPreferences(text) {
+
+        if (isWalletMessage(text)) {
+            return;
+        }
+
         const interests = detectInterests(text);
 
-        if (interests.length > 0) {
-
+        if (interests.length) {
             previousInterests = interests;
-
-            return recommendProgrammes(interests, text);
         }
 
-        // Free programme follow-up
+        if (freePattern.test(text)) {
+            freeOnly = true;
+        } else if (paidPattern.test(text)) {
+            freeOnly = false;
+        }
+    }
+
+    function membershipLabel(programme) {
+
+        return programme.membership === "free"
+            ? "Free membership"
+            : "Paid or eligible membership required";
+
+    }
+
+
+    /* ==================================================
+       09. LOCAL RECOMMENDATION ENGINE
+       ================================================== */
+
+    function recommendProgrammes(interests) {
+
+        return catalogue
+
+            .filter(programme =>
+
+                (!freeOnly ||
+                    programme.membership === "free") &&
+
+                programme.interests.some(
+                    interest => interests.includes(interest)
+                )
+
+            )
+
+            .map(programme => ({
+
+                ...programme,
+
+                matchCount: programme.interests.filter(
+                    interest => interests.includes(interest)
+                ).length
+
+            }))
+
+            .sort((a, b) =>
+                b.matchCount - a.matchCount ||
+                a.name.localeCompare(b.name)
+            )
+
+            .slice(0, 4);
+
+    }
+
+
+    /* ==================================================
+       10. BUILT-IN FALLBACK ADVISOR
+       ================================================== */
+
+    function fallback(text) {
+
+        const answer = (text, links = []) => ({
+            text,
+            links
+        });
+
+        const query = text.trim();
+
+
+        /* GREETINGS */
+
         if (
-            /\b(free|no fee|without paying)\b/i.test(text) &&
-            previousInterests.length > 0
+            /^(hi|hello|hey|howzit|sup|yo)[!.\s]*$/i
+                .test(query)
         ) {
-            return recommendProgrammes(
-                previousInterests,
-                "free"
+
+            return answer(
+
+                "Welcome to RewardZA! 👋\n\n" +
+
+                "I'm your South African loyalty rewards " +
+                "advisor. I can help you discover rewards, " +
+                "compare programmes and understand " +
+                "your loyalty benefits.\n\n" +
+
+                "What interests you?"
+
             );
         }
 
-        // Membership costs
-        if (/\b(cost|price|membership fee|expensive)\b/i.test(text)) {
 
-            return {
-                text:
-                    "💰 Some loyalty programmes are free, " +
-                    "while others require a paid membership " +
-                    "or eligibility through another service.\n\n" +
-                    "Tell me which programme you're " +
-                    "interested in, and I'll explain " +
-                    "what our current information says.",
-                links: []
-            };
+        /* THANK YOU */
+
+        if (
+            /^(thanks|thank you|cheers)[!.\s]*$/i
+                .test(query)
+        ) {
+
+            return answer(
+
+                "You're welcome! 💜\n\n" +
+                "Happy to help you make every rand count."
+
+            );
         }
 
-        // Rewards explanation
-        if (/\b(points|cashback|discounts)\b/i.test(text)) {
 
-            return {
-                text:
-                    "💡 Here's the difference:\n\n" +
-                    "⭐ Points: Earn rewards through " +
-                    "qualifying purchases or activities.\n\n" +
-                    "💰 Cashback: Receive qualifying " +
-                    "value back, subject to programme rules.\n\n" +
-                    "🏷️ Discounts: Pay less for " +
-                    "eligible products or services.\n\n" +
-                    "What kind of rewards interest you?",
-                links: []
-            };
+        /* SMART WALLET REQUESTS */
+
+        if (isWalletMessage(query)) {
+
+            return answer(
+
+                "I cannot verify your reward balance or " +
+                "redemption eligibility in built-in mode.\n\n" +
+
+                "Use Explore My Rewards in your wallet " +
+                "to find potentially suitable programmes.\n\n" +
+
+                "Check the provider's official app for " +
+                "current redemption rates, minimum balances " +
+                "and eligibility requirements."
+
+            );
         }
 
-        // Registration information
-        if (/\b(join|register|sign up|apply)\b/i.test(text)) {
 
-            return {
-                text:
-                    "🎁 To join a loyalty programme, " +
-                    "visit its official website and " +
-                    "follow its registration instructions.\n\n" +
-                    "Tell me the programme's name, " +
-                    "and I'll help you find its website.",
-                links: []
-            };
+        /* SPECIFIC PROGRAMME LOOKUP */
+
+        const named = findNamedProgrammes(query);
+
+        if (named.length) {
+
+            const reply = named.map(programme =>
+
+                `${programme.icon} ${programme.name}\n\n` +
+
+                `${programme.description}\n\n` +
+
+                `Membership: ${membershipLabel(programme)}\n\n` +
+
+                "Benefits to explore:\n" +
+
+                programme.benefits
+                    .map(benefit => "• " + benefit)
+                    .join("\n") +
+
+                `\n\nConditions: ${programme.note}`
+
+            ).join("\n\n--------------------\n\n");
+
+            return answer(
+
+                reply +
+
+                "\n\nAlways verify current benefits, " +
+                "costs and eligibility with the provider.",
+
+                named
+
+            );
         }
 
-        // Default fallback response
-        return {
-            text:
-                "I'd love to help! 💜\n\n" +
-                "I specialise in South African " +
-                "loyalty and rewards programmes.\n\n" +
-                "Try asking:\n\n" +
-                "🎬 What rewards are good for movies?\n" +
-                "🍔 I enjoy food and restaurants.\n" +
-                "🛒 Which programmes suit grocery shopping?\n" +
-                "💰 I only want free programmes.\n\n" +
-                "What would you like to explore?",
-            links: []
-        };
+
+        /* PERSONALISED RECOMMENDATIONS */
+
+        const interests = detectInterests(query);
+
+        const membershipFollowUp =
+            freePattern.test(query) ||
+            paidPattern.test(query);
+
+        if (interests.length || membershipFollowUp) {
+
+            const chosen = interests.length
+                ? interests
+                : previousInterests;
+
+            if (!chosen.length && !freeOnly) {
+
+                return answer(
+
+                    "Which rewards interest you?\n\n" +
+                    "🎬 Movies\n" +
+                    "🍔 Food and dining\n" +
+                    "🛒 Groceries\n" +
+                    "🛍️ Shopping\n" +
+                    "✈️ Travel\n" +
+                    "💪 Fitness"
+
+                );
+            }
+
+            const matches = chosen.length
+                ? recommendProgrammes(chosen)
+                : catalogue
+                    .filter(p => p.membership === "free")
+                    .slice(0, 4);
+
+            if (!matches.length) {
+
+                return answer(
+
+                    "No suitable programmes were found " +
+                    "in our current catalogue.\n\n" +
+
+                    "Try another category or change " +
+                    "your membership preference."
+
+                );
+            }
+
+            let reply =
+                "Here are some programmes worth exploring:\n\n";
+
+            matches.forEach((programme, index) => {
+
+                reply +=
+
+                    `${index + 1}. ` +
+                    `${programme.icon} ${programme.name}\n` +
+                    `${programme.description}\n` +
+                    `${membershipLabel(programme)}\n\n`;
+
+            });
+
+            reply +=
+
+                "These recommendations are based on " +
+                "our reference catalogue, not live offers. " +
+                "Savings and eligibility are not guaranteed.";
+
+            return answer(reply, matches);
+
+        }
+
+
+        /* MEMBERSHIP COSTS */
+
+        if (
+            /\b(cost|price|fees?|expensive)\b/i
+                .test(query)
+        ) {
+
+            return answer(
+
+                "Some loyalty programmes are free, " +
+                "while others require paid or eligible " +
+                "memberships.\n\n" +
+
+                "Tell me which programme you mean. " +
+                "Current fees must be verified with " +
+                "the official provider."
+
+            );
+        }
+
+
+        /* EXPLAIN REWARD TYPES */
+
+        if (
+            /\b(points|cashback|discounts|vouchers|miles)\b/i
+                .test(query)
+        ) {
+
+            return answer(
+
+                "Here's how different rewards work:\n\n" +
+
+                "⭐ Points: Earn rewards through qualifying activity.\n\n" +
+
+                "💰 Cashback: Receive qualifying value back.\n\n" +
+
+                "🏷️ Discounts: Pay less for eligible purchases.\n\n" +
+
+                "🎟️ Vouchers: Use specific offers subject to conditions.\n\n" +
+
+                "✈️ Miles: Travel-related rewards that may be " +
+                "redeemed according to airline programme rules.\n\n" +
+
+                "Different programmes' points and miles " +
+                "are not directly comparable."
+
+            );
+        }
+
+
+        /* REGISTRATION INFORMATION */
+
+        if (
+            /\b(join|register|sign up|apply)\b/i
+                .test(query)
+        ) {
+
+            return answer(
+
+                "You can register through a loyalty " +
+                "programme's official website or app.\n\n" +
+
+                "Tell me which programme you want to join " +
+                "and I'll look it up in our catalogue."
+
+            );
+        }
+
+
+        /* DEFAULT RESPONSE */
+
+        return answer(
+
+            "I specialise in South African loyalty " +
+            "and rewards programmes.\n\n" +
+
+            "Try asking:\n\n" +
+            "• Which rewards are good for groceries?\n" +
+            "• Compare Smart Shopper and Xtra Savings.\n" +
+            "• Which loyalty programmes are free?\n" +
+            "• How do reward points work?\n\n" +
+
+            "What would you like to explore?"
+
+        );
+
     }
 
-    // =====================================
-    // REAL GEMINI CLOUD AI CONNECTION
-    // =====================================
 
-    // Our publicly hosted Render backend
-    const AI_URL =
-        "https://perkpilot-dbht.onrender.com/chat";
+    /* ==================================================
+       11. SUGGESTED AI QUESTIONS
+       ================================================== */
 
-    let isSending = false;
+    const suggestions = document.createElement("div");
 
-    chatbotForm.addEventListener("submit", async (event) => {
+    Object.assign(suggestions.style, {
+
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "6px",
+        padding: "8px 14px",
+        flexShrink: "0"
+
+    });
+
+    const suggestedQuestions = [
+
+        "Best grocery rewards?",
+        "Compare cinema programmes",
+        "Free loyalty programmes",
+        "How do points work?"
+
+    ];
+
+    suggestedQuestions.forEach(question => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "secondary-button";
+        button.textContent = question;
+
+        Object.assign(button.style, {
+
+            padding: "5px 9px",
+            minHeight: "30px",
+            fontSize: "11px"
+
+        });
+
+        button.addEventListener("click", () => {
+
+            if (busy) return;
+
+            input.value = question;
+            input.focus();
+
+        });
+
+        suggestions.appendChild(button);
+
+    });
+
+    form.before(suggestions);
+
+
+    /* ==================================================
+       12. CLEAR CONVERSATION BUTTON
+       ================================================== */
+
+    const chatControls = document.createElement("div");
+
+    Object.assign(chatControls.style, {
+
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: "8px",
+        padding: "8px 14px",
+        borderBottom: "1px solid var(--border)",
+        flexShrink: "0"
+
+    });
+
+    const connectionStatus = document.createElement("span");
+
+    connectionStatus.textContent = isLocal
+        ? "Local server"
+        : "Cloud server";
+
+    connectionStatus.style.fontSize = "11px";
+    connectionStatus.style.color = "var(--muted)";
+    connectionStatus.setAttribute("role", "status");
+
+    const clearButton = document.createElement("button");
+
+    clearButton.type = "button";
+    clearButton.className = "secondary-button";
+    clearButton.textContent = "Clear chat";
+
+    Object.assign(clearButton.style, {
+
+        fontSize: "11px",
+        padding: "5px 9px",
+        minHeight: "30px"
+
+    });
+
+    chatControls.append(
+        connectionStatus,
+        clearButton
+    );
+
+    messages.before(chatControls);
+
+    clearButton.addEventListener("click", () => {
+
+        if (busy) return;
+
+        conversationHistory = [];
+        previousInterests = [];
+        freeOnly = false;
+        previousCloudFailure = false;
+
+        messages.replaceChildren();
+        input.value = "";
+
+        addMessage(
+
+            "Welcome to RewardZA! 👋\n\n" +
+
+            "Your previous conversation has been cleared " +
+            "from this page.\n\n" +
+
+            "How can I help you today?"
+
+        );
+
+        input.focus();
+
+    });
+
+
+    /* ==================================================
+       13. PRIVACY NOTICE
+       ================================================== */
+
+    const privacyNotice = document.createElement("p");
+
+    privacyNotice.textContent =
+
+        "AI requests may include the last four chat exchanges. " +
+        "Avoid sharing passwords, IDs or banking details.";
+
+    Object.assign(privacyNotice.style, {
+
+        color: "var(--muted)",
+        fontSize: "10px",
+        lineHeight: "1.5",
+        padding: "4px 14px 10px",
+        flexShrink: "0"
+
+    });
+
+    form.before(privacyNotice);
+
+
+    /* ==================================================
+       14. CHATBOT BUSY STATE
+       ================================================== */
+
+    function setBusy(value) {
+
+        busy = value;
+
+        input.disabled = value;
+        clearButton.disabled = value;
+
+        if (send) {
+            send.disabled = value;
+        }
+
+        if (walletAskAI) {
+            walletAskAI.disabled = value;
+        }
+
+        suggestions.querySelectorAll("button")
+            .forEach(button => {
+                button.disabled = value;
+            });
+
+    }
+
+
+    /* ==================================================
+       15. SEND MESSAGE TO REWARDZA AI
+       ================================================== */
+
+    form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        const message = chatbotInput.value.trim();
+        const text = input.value.trim();
 
-        if (!message || isSending) return;
-
-        isSending = true;
-
-        // Show customer message
-        addMessage(message, "user");
-
-        chatbotInput.value = "";
-        chatbotInput.disabled = true;
-
-        const sendButton =
-            chatbotForm.querySelector('button[type="submit"]');
-
-        if (sendButton) {
-            sendButton.disabled = true;
+        if (!text || busy) {
+            return;
         }
 
-        // Show AI thinking indicator
-        const loadingMessage =
-            document.createElement("div");
 
-        loadingMessage.className = "bot-message";
+        /* VALIDATE MESSAGE LENGTH */
 
-        loadingMessage.textContent =
-            "🤖 PerkPilot AI is thinking...";
+        if (text.length > MAX_MESSAGE_LENGTH) {
 
-        chatbotMessages.appendChild(loadingMessage);
+            addMessage(
 
-        chatbotMessages.scrollTop =
-            chatbotMessages.scrollHeight;
+                "Your message is too long. " +
+                "Please shorten it and try again."
 
-        // Allow time for Render to wake up
+            );
+
+            return;
+        }
+
+
+        /* REMEMBER USER PREFERENCES */
+
+        rememberPreferences(text);
+
+
+        /* DISPLAY USER MESSAGE */
+
+        addMessage(text, "user");
+
+        input.value = "";
+
+        setBusy(true);
+
+
+        /* SHOW LOADING INDICATOR */
+
+        const loading = addMessage(
+            "🤖 RewardZA AI is thinking…"
+        );
+
+        connectionStatus.textContent = "Connecting…";
+
+
+        /* CONFIGURE CONNECTION TIMEOUT */
+
         const controller = new AbortController();
 
-        const timeoutId = setTimeout(
+        const timeout = setTimeout(
             () => controller.abort(),
-            120000
+            TIMEOUT_MS
         );
+
+
+        /* ==================================================
+           16. CLOUD AI REQUEST
+           ================================================== */
 
         try {
 
-            // Send message to cloud FastAPI
             const response = await fetch(AI_URL, {
 
                 method: "POST",
@@ -440,18 +865,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
 
                 body: JSON.stringify({
-                    message: message
+
+                    message: text,
+                    history: conversationHistory
+
                 }),
 
                 signal: controller.signal
+
             });
+
+
+            /* CHECK SERVER RESPONSE */
 
             if (!response.ok) {
 
                 throw new Error(
-                    "AI server returned HTTP " +
-                    response.status
+                    `Server returned HTTP ${response.status}`
                 );
+
             }
 
             const data = await response.json();
@@ -460,55 +892,105 @@ document.addEventListener("DOMContentLoaded", () => {
                 typeof data.reply !== "string" ||
                 !data.reply.trim()
             ) {
+
                 throw new Error(
-                    "AI server returned an empty reply"
+                    "Invalid AI response"
                 );
+
             }
 
-            // Display Gemini AI response
-            addMessage(
-                data.reply,
-                "bot"
-            );
+            const reply = data.reply.trim();
 
-        } catch (error) {
 
-            console.error(
-                "PerkPilot AI connection error:",
-                error
-            );
+            /* STORE CONVERSATION CONTEXT */
 
-            // Fallback if Gemini is unavailable
-            const fallback =
-                generateResponse(message);
+            rememberConversation(text, reply);
 
-            addMessage(
-                "⚠️ Gemini AI is unavailable right now. " +
-                "Here's an answer from the built-in " +
-                "PerkPilot advisor.\n\n" +
-                fallback.text,
-                "bot",
-                fallback.links
-            );
 
-        } finally {
+            /* DISPLAY AI RESPONSE */
 
-            clearTimeout(timeoutId);
+            loading.remove();
 
-            loadingMessage.remove();
+            if (previousCloudFailure) {
 
-            chatbotInput.disabled = false;
+                addMessage(
 
-            if (sendButton) {
-                sendButton.disabled = false;
+                    "AI connection restored. Earlier built-in " +
+                    "advisor replies may not be included " +
+                    "in my cloud conversation context."
+
+                );
+
+                previousCloudFailure = false;
+
             }
 
-            isSending = false;
+            addMessage(reply, "bot");
 
-            if (!chatbotWindow.hidden) {
-                chatbotInput.focus();
-            }
+            connectionStatus.textContent = "AI connected";
+
         }
+
+
+        /* ==================================================
+           17. FALLBACK IF AI IS UNAVAILABLE
+           ================================================== */
+
+        catch (error) {
+
+            loading.remove();
+
+            previousCloudFailure = true;
+
+            connectionStatus.textContent = "Built-in advisor";
+
+            const result = fallback(text);
+
+            const notice = error.name === "AbortError"
+                ? "The AI request timed out."
+                : "The cloud AI service is unavailable.";
+
+            addMessage(
+
+                "⚠️ " + notice + "\n\n" +
+
+                "Using the built-in RewardZA advisor.\n\n" +
+
+                result.text,
+
+                "bot",
+
+                result.links
+
+            );
+
+        }
+
+
+        /* ==================================================
+           18. RESET CHATBOT CONTROLS
+           ================================================== */
+
+        finally {
+
+            clearTimeout(timeout);
+
+            loading.remove();
+
+            setBusy(false);
+
+            if (!panel.hidden) {
+                input.focus();
+            }
+
+        }
+
     });
 
 });
+
+
+/* ==================================================
+   END OF ASK REWARDZA AI
+   VERSION 3.0
+   ================================================== */
